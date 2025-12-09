@@ -1,0 +1,310 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"><html xmlns="http://www.w3.org/1999/xhtml"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<!--
+This HTML was auto-generated from MATLAB code.
+To make changes, update the MATLAB code and republish this document.
+      -->
+<title>EnumeratorsDP</title>
+<meta name="generator" content="MATLAB 25.1" />
+<link rel="schema.DC" href="http://purl.org/dc/elements/1.1/" />
+<meta name="DC.date" content="2025-12-09" />
+<meta name="DC.source" content="EnumeratorsDP.m" />
+<style type="text/css">
+html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
+
+html { min-height:100%; margin-bottom:1px; }
+html body { height:100%; margin:0px; font-family:Arial, Helvetica, sans-serif; font-size:10px; color:#000; line-height:140%; background:#fff none; overflow-y:scroll; }
+html body td { vertical-align:top; text-align:left; }
+
+h1 { padding:0px; margin:0px 0px 25px; font-family:Arial, Helvetica, sans-serif; font-size:1.5em; color:#d55000; line-height:100%; font-weight:normal; }
+h2 { padding:0px; margin:0px 0px 8px; font-family:Arial, Helvetica, sans-serif; font-size:1.2em; color:#000; font-weight:bold; line-height:140%; border-bottom:1px solid #d6d4d4; display:block; }
+h3 { padding:0px; margin:0px 0px 5px; font-family:Arial, Helvetica, sans-serif; font-size:1.1em; color:#000; font-weight:bold; line-height:140%; }
+
+a { color:#005fce; text-decoration:none; }
+a:hover { color:#005fce; text-decoration:underline; }
+a:visited { color:#004aa0; text-decoration:none; }
+
+p { padding:0px; margin:0px 0px 20px; }
+img { padding:0px; margin:0px 0px 20px; border:none; }
+p img, pre img, tt img, li img, h1 img, h2 img { margin-bottom:0px; }
+
+ul { padding:0px; margin:0px 0px 20px 23px; list-style:square; }
+ul li { padding:0px; margin:0px 0px 7px 0px; }
+ul li ul { padding:5px 0px 0px; margin:0px 0px 7px 23px; }
+ul li ol li { list-style:decimal; }
+ol { padding:0px; margin:0px 0px 20px 0px; list-style:decimal; }
+ol li { padding:0px; margin:0px 0px 7px 23px; list-style-type:decimal; }
+ol li ol { padding:5px 0px 0px; margin:0px 0px 7px 0px; }
+ol li ol li { list-style-type:lower-alpha; }
+ol li ul { padding-top:7px; }
+ol li ul li { list-style:square; }
+
+.content { font-size:1.2em; line-height:140%; padding: 20px; }
+
+pre, code { font-size:12px; }
+tt { font-size: 1.2em; }
+pre { margin:0px 0px 20px; }
+pre.codeinput { padding:10px; border:1px solid #d3d3d3; background:#f7f7f7; }
+pre.codeoutput { padding:10px 11px; margin:0px 0px 20px; color:#4c4c4c; }
+pre.error { color:red; }
+
+@media print { pre.codeinput, pre.codeoutput { word-wrap:break-word; width:100%; } }
+
+span.keyword { color:#0000FF }
+span.comment { color:#228B22 }
+span.string { color:#A020F0 }
+span.untermstring { color:#B20000 }
+span.syscmd { color:#B28C00 }
+span.typesection { color:#A0522D }
+
+.footer { width:auto; padding:10px 0px; margin:25px 0px 0px; border-top:1px dotted #878787; font-size:0.8em; line-height:140%; font-style:italic; color:#878787; text-align:left; float:none; }
+.footer p { margin:0px; }
+.footer a { color:#878787; }
+.footer a:hover { color:#878787; text-decoration:underline; }
+.footer a:visited { color:#878787; }
+
+table th { padding:7px 5px; text-align:left; vertical-align:middle; border: 1px solid #d6d4d4; font-weight:bold; }
+table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px solid #d6d4d4; }
+
+
+
+
+
+  </style>
+</head>
+<body data-mwthemeclass-status="false" class="mw-theme-light" style="zoom: 100%;">
+<div class="content">
+<h2>Contents</h2>
+<div>
+<ul>
+<li>
+<a href="#2">Given information</a>
+</li>
+<li>
+<a href="#3">State Space</a>
+</li>
+<li>
+<a href="#4">Backward Dynamic Programming</a>
+</li>
+<li>
+<a href="#5">Optimal Workforce</a>
+</li>
+<li>
+<a href="#6">Compute cost per project under the Optimal Workforce</a>
+</li>
+<li>
+<a href="#7">Display results in tabular form</a>
+</li>
+</ul>
+</div>
+<pre class="codeinput"><span class="comment">% Clearing the environment</span>
+clc
+clearvars
+close <span class="string">all</span>
+<span class="comment">% This script solves workforce size problem through dynamic programming</span>
+<span class="comment">% to determine the optimal labor force for each project. The objective is</span>
+<span class="comment">% to minimize the total cost, which consists of the following:</span>
+<span class="comment">% (1) fixed hiring cost whenever workforce increases and,</span>
+<span class="comment">% (2) transportation + wage per worker per day</span>
+</pre>
+<h2 id="2">Given information</h2>
+<pre class="codeinput">d = [26,36,28,90,28]';     <span class="comment">% no. work days of each project</span>
+b = [33,13,51,87,52]';     <span class="comment">% min workers</span>
+h = 500;                   <span class="comment">% fixed hiring cost</span>
+w = 200 + 510;             <span class="comment">% transport + wage per worker per working day</span>
+P = length(b);             <span class="comment">% no. of stages / projects</span>
+</pre>
+<h2 id="3">State Space</h2>
+<p>The state represents the workforce size at the start of a project. We assume the maximum workforce is the largest minimum requirement.</p>
+<pre class="codeinput">Xmax = max(b);
+states = 0:Xmax;
+S = length(states);        <span class="comment">% no. of workers prev project</span>
+
+<span class="comment">% Matrix to store minimized costs per stage per state</span>
+F = zeros(S,P+1);
+
+<span class="comment">% Matrix for optimal decision x(i,p) that gave F(i,p)</span>
+XStar = zeros(S,P);
+</pre>
+<h2 id="4">Backward Dynamic Programming</h2>
+<pre class="codeinput"><span class="keyword">for</span> p = P:-1:1 <span class="comment">% from P to 1 with step size -1 for backward loop</span>
+ <span class="keyword">for</span> si = 1:S
+     x_prev = states(si); <span class="comment">% workforce at start of project i</span>
+     minCost = inf;       <span class="comment">% initialize with large number</span>
+     opt_x = 0;
+     <span class="keyword">for</span> x = b(p):Xmax    <span class="comment">% similar to the columns in the tableau</span>
+
+         <span class="comment">% Piecewise cost function</span>
+         <span class="keyword">if</span> x &gt; x_prev
+             hireCost = h;
+         <span class="keyword">else</span>
+             hireCost = 0;
+         <span class="keyword">end</span>
+         Cost = hireCost + (w * x * d(p));
+
+         next_si = x + 1;
+
+         totalCost = Cost + F(next_si, p+1);
+         <span class="comment">% check if the cost calculated is minimized</span>
+         <span class="keyword">if</span> totalCost &lt; minCost
+             minCost = totalCost;
+             opt_x = x;
+         <span class="keyword">end</span>
+     <span class="keyword">end</span>
+
+     <span class="comment">% store optimal value and policy</span>
+     F(si,p) = minCost;     <span class="comment">% update the F table with final minCost</span>
+     XStar(si,p) = opt_x;   <span class="comment">% update x* for that project</span>
+ <span class="keyword">end</span>
+<span class="keyword">end</span>
+</pre>
+<h2 id="5">Optimal Workforce</h2>
+<pre class="codeinput">Opt_Pol = zeros(P,1);          <span class="comment">% optimal policy</span>
+x_prev = 0;                    <span class="comment">% initial workforce</span>
+<span class="keyword">for</span> p = 1:P
+ x = XStar(x_prev+1, p);    <span class="comment">% optimal decision from previous state</span>
+ Opt_Pol(p) = x;
+ x_prev = x;
+<span class="keyword">end</span>
+</pre>
+<h2 id="6">Compute cost per project under the Optimal Workforce</h2>
+<pre class="codeinput">Opt_Cost = zeros(P,1);
+x_prev = 0;
+<span class="keyword">for</span> p = 1:P
+ x = Opt_Pol(p);
+ <span class="keyword">if</span> x &gt; x_prev
+     hireCost = h;
+ <span class="keyword">else</span>
+     hireCost = 0;
+ <span class="keyword">end</span>
+ <span class="comment">% total cost for project i</span>
+ Opt_Cost(p) = hireCost + w * x * d(p);
+ x_prev = x;
+<span class="keyword">end</span>
+</pre>
+<h2 id="7">Display results in tabular form</h2>
+<p>The table summarizes the optimal workforce decision and the corresponding total cost for each project.</p>
+<pre class="codeinput">ResultsTable = table((1:P)', Opt_Pol, Opt_Cost, <span class="keyword">...</span>
+ <span class="string">'VariableNames'</span>, {<span class="string">'Project'</span>, <span class="string">'Actual Workers'</span>, <span class="string">'Total Cost'</span>});
+disp(ResultsTable)
+<span class="comment">% This value corresponds to the optimal cost</span>
+disp(<span class="string">'Minimum total cost:'</span>)
+disp(F(1,1))
+</pre>
+<pre class="codeoutput">    Project    Actual Workers    Total Cost
+    _______    ______________    __________
+
+       1             33            609680  
+       2             13            332280  
+       3             51           1014380  
+       4             87           5559800  
+       5             52           1033760  
+
+Minimum total cost:
+     8549900
+
+</pre>
+<p class="footer">
+<br />
+<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB® R2025a</a>
+<br />
+</p>
+</div>
+<!--
+##### SOURCE BEGIN #####
+% Clearing the environment
+clc
+clearvars
+close all
+% This script solves workforce size problem through dynamic programming
+% to determine the optimal labor force for each project. The objective is
+% to minimize the total cost, which consists of the following:
+% (1) fixed hiring cost whenever workforce increases and,
+% (2) transportation + wage per worker per day
+%% Given information
+d = [26,36,28,90,28]';     % no. work days of each project
+b = [33,13,51,87,52]';     % min workers
+h = 500;                   % fixed hiring cost
+w = 200 + 510;             % transport + wage per worker per working day
+P = length(b);             % no. of stages / projects
+%% State Space
+% The state represents the workforce size at the start of a project.
+% We assume the maximum workforce is the largest minimum requirement.
+
+Xmax = max(b);
+states = 0:Xmax;
+S = length(states);        % no. of workers prev project
+
+% Matrix to store minimized costs per stage per state
+F = zeros(S,P+1);
+
+% Matrix for optimal decision x(i,p) that gave F(i,p)
+XStar = zeros(S,P);
+%% Backward Dynamic Programming
+for p = P:-1:1 % from P to 1 with step size -1 for backward loop
+ for si = 1:S
+     x_prev = states(si); % workforce at start of project i
+     minCost = inf;       % initialize with large number
+     opt_x = 0;
+     for x = b(p):Xmax    % similar to the columns in the tableau
+       
+         % Piecewise cost function
+         if x > x_prev
+             hireCost = h;
+         else
+             hireCost = 0;
+         end
+         Cost = hireCost + (w * x * d(p));
+       
+         next_si = x + 1;
+       
+         totalCost = Cost + F(next_si, p+1);
+         % check if the cost calculated is minimized
+         if totalCost < minCost
+             minCost = totalCost;
+             opt_x = x;
+         end
+     end
+   
+     % store optimal value and policy
+     F(si,p) = minCost;     % update the F table with final minCost
+     XStar(si,p) = opt_x;   % update x* for that project
+ end
+end
+%% Optimal Workforce
+Opt_Pol = zeros(P,1);          % optimal policy
+x_prev = 0;                    % initial workforce
+for p = 1:P
+ x = XStar(x_prev+1, p);    % optimal decision from previous state
+ Opt_Pol(p) = x;
+ x_prev = x;
+end
+%% Compute cost per project under the Optimal Workforce
+Opt_Cost = zeros(P,1);
+x_prev = 0;
+for p = 1:P
+ x = Opt_Pol(p);
+ if x > x_prev
+     hireCost = h;
+ else
+     hireCost = 0;
+ end
+ % total cost for project i
+ Opt_Cost(p) = hireCost + w * x * d(p);
+ x_prev = x;
+end
+%% Display results in tabular form
+% The table summarizes the optimal workforce decision and the
+% corresponding total cost for each project.
+ResultsTable = table((1:P)', Opt_Pol, Opt_Cost, ...
+ 'VariableNames', {'Project', 'Actual Workers', 'Total Cost'});
+disp(ResultsTable)
+% This value corresponds to the optimal cost
+disp('Minimum total cost:')
+disp(F(1,1))
+
+##### SOURCE END #####
+-->
+
+
+</body></html>
